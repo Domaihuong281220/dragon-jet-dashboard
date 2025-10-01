@@ -1,103 +1,118 @@
-import Image from "next/image";
+"use client"
+import VideoPlayer from "./components/VideoPlayer";
+import Dropdown from "./components/Dropdown";
+import { useState } from "react";
 
 export default function Home() {
-  return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              src/app/page.js
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
+  const lines = [
+    {
+      id: 'L1', time: '07:05', active: true, img: '/line1.png', product: [
+        { productName: "Product 1", productimg: '/product1.png', metrics: [127, 3.2] },
+        { productName: "Product 2", productimg: '/product2.png', metrics: [543, 53.1] },
+      ]
+    },
+    { id: 'L2', time: 'off', active: false },
+    {
+      id: 'L3', time: '07:45', active: true, img: '/line2.png', product: [
+        { productName: "Product 2", productimg: '/product2.png', metrics: [543, 53.1] },
+      ]
+    },
+    { id: 'L4', time: 'off', active: false },
+    { id: 'L5', time: 'off', active: false },
+    { id: 'L6', time: 'off', active: false },
+    {
+      id: 'L7', time: '08:15', active: true, img: '/line3.png', product: [
+        { productName: "Product 3", productimg: '/product2.png', metrics: [876, 23.4] },
+        { productName: "Product 1", productimg: '/product1.png', metrics: [127, 3.2] },
+        { productName: "Product 2", productimg: '/product2.png', metrics: [543, 53.1] },
+      ]
+    },
+    { id: 'L8', time: 'off', active: false },
+    { id: 'L9', time: 'off', active: false },
+    { id: 'L10', time: 'off', active: false },
+    { id: 'L11', time: 'off', active: false },
+    { id: 'L12', time: 'off', active: false },
+  ];
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
+  const [selectedId, setSelectedId] = useState(null);
+  const [onlyActive, setOnlyActive] = useState(false);
+
+  // 🔥 filter lines here
+  const visibleLines = onlyActive ? lines.filter(l => l.active) : lines;
+
+  return (
+    <main className="min-h-screen bg-white p-4">
+      <div className="bg-yellow-400 text-center py-2 text-2xl font-bold mb-4">
+        1. All Production Lines Information (GM)
+        <button
+          className="ml-4 px-2 py-1 bg-white text-black rounded"
+          onClick={() => setOnlyActive(prev => !prev)}
+        >
+          {onlyActive ? "Show All" : "Show Active Only"} ▼
+        </button>
+      </div>
+
+      <div className="grid grid-cols-3 gap-4">
+        {visibleLines.map((line) => (
+          <ProductionLineCard
+            key={line.id}
+            line={line}
+            selectedId={selectedId}
+            setSelectedId={setSelectedId}
+          />
+        ))}
+      </div>
+    </main>
+  );
+}
+
+function ProductionLineCard({ line }) {
+  const [selectedProduct, setSelectedProduct] = useState(line.product?.[0] || null);
+
+  return (
+    <div className="border-2 rounded-lg overflow-hidden h-80 flex flex-col bg-white">
+      <div className="text-2xl font-bold text-center py-2 bg-yellow-400 text-black">
+        {line.id} , {line.time}
+      </div>
+      <div className="grid grid-cols-4 grid-rows-2 gap-0 flex-1">
+        {/* Big image */}
+        <div className="col-span-1 row-span-2 flex items-center justify-center border-r">
+          {line.active && line.img ? (
+            <VideoPlayer className="object-cover w-full h-full" />
+          ) : (
+            <div className="w-full h-full flex items-center justify-center text-2xl text-gray-400">
+              Off
+            </div>
+          )}
         </div>
-      </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
+        {/* Dropdown */}
+        <div className="col-start-2 row-start-1 flex items-center justify-center border-b border-l">
+          {line.active && line.product ? (
+            <Dropdown
+              options={line.product}
+              selected={selectedProduct}
+              setSelected={setSelectedProduct}
+            />
+          ) : (
+            "-"
+          )}
+        </div>
+        {/* Metrics */}
+        <div className="col-start-3 row-start-1 flex items-center justify-center border-b border-l">
+          <span className="text-2xl font-bold">
+            {selectedProduct ? selectedProduct.metrics[0] : "-"}
+          </span>
+        </div>
+        <div className="col-start-4 row-start-1 flex items-center justify-center bg-gray-100 border-b border-l h-full">
+          <span className="text-2xl font-bold">
+            {selectedProduct ? selectedProduct.metrics[1] : "-"}
+          </span>
+        </div>
+        {/* Empty second row */}
+        <div className="col-start-2 row-start-2 bg-gray-100 border-t border-l h-full"></div>
+        <div className="col-start-3 row-start-2 bg-gray-100 border-t border-l h-full"></div>
+        <div className="col-start-4 row-start-2 bg-gray-100 border-t border-l h-full"></div>
+      </div>
     </div>
   );
 }
